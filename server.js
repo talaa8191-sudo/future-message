@@ -1,6 +1,6 @@
 // Local dev server (Vercel uses api/ functions + public/ static)
 const http=require('http'),fs=require('fs'),path=require('path');
-const routes={'/api/messages':require('./api/messages'),'/api/lines':require('./api/lines'),'/api/retrieve':require('./api/retrieve'),'/api/report':require('./api/report'),'/api/stats':require('./api/stats')};
+const routes={'/api/messages':require('./api/messages'),'/api/lines':require('./api/lines'),'/api/retrieve':require('./api/retrieve'),'/api/report':require('./api/report'),'/api/stats':require('./api/stats'),'/api/visit':require('./api/visit')};
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 const PUB=path.join(__dirname,'public');
 http.createServer((req,res)=>{

@@ -32,7 +32,7 @@ npm run dev   # http://localhost:3000 — بدون DATABASE_URL يعمل بذا�
 
 ## البنية
 - `public/index.html` — الواجهة العربية RTL
-- `api/` — دوال serverless: messages, lines, retrieve, report, stats
+- `api/` — دوال serverless: messages, lines, retrieve, report, stats, visit (عدّ مستخدمين مجهول: معرّف عشوائي في localStorage يُحفظ hash فقط، بلا IP ولا تتبع)
 - `lib/db.js` — Neon/Postgres عبر `DATABASE_URL` مع fallback ذاكرة للتجربة
 - `server.js` — خادم تطوير محلي فقط
 

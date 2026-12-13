@@ -9,8 +9,11 @@ button{background:#7c5cff;color:#fff;border:0;border-radius:12px;padding:12px 20
 .stats div{flex:1;background:#151a30;border:1px solid #2c3560;border-radius:14px;padding:10px 4px}
 .stats b{font-size:1.9rem;display:block;color:#b9a7ff;line-height:1.1}
 .stats span{color:#aab;font-size:.9rem}
+.stats .users{flex:1.4;border-color:#7c5cff;background:#1c1740}
+.stats .users b{font-size:2.4rem;color:#d6c9ff}
+.stats .users span{color:#cbbfff;font-weight:700}
 .live{text-align:center;color:#7ee2b8;font-size:.8rem;margin:6px 0 2px}
-@media(max-width:480px){.stats{gap:6px}.stats b{font-size:1.4rem}.stats span{font-size:.75rem}}
+@media(max-width:480px){.stats{gap:6px}.stats b{font-size:1.4rem}.stats .users b{font-size:1.8rem}.stats span{font-size:.75rem}}
 .msg{border-top:1px solid #262e52;padding:12px 0}.meta{color:#99a;font-size:.85rem}.code{font-size:1.4rem;letter-spacing:2px;text-align:center;background:#0e1226;padding:14px;border-radius:12px;direction:ltr}
 small{color:#99a}.official{border:1px solid #2c5c46;background:#10231b;border-radius:14px;padding:14px;text-align:center;line-height:1.9}
 .official a{color:#7ee2b8;direction:ltr;display:inline-block}

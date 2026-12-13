@@ -3,8 +3,23 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.error||'خطأ');return d}
 const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+// Anonymous unique-visitor id: random, kept only in this browser's
+// localStorage; the server stores just its hash. No IP, no tracking.
+function visitorId(){
+ let v=localStorage.getItem('fm-visitor');
+ if(!v||!/^[0-9a-f-]{36}$/i.test(v)){
+  v=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));
+  localStorage.setItem('fm-visitor',v);
+ }
+ return v;
+}
+async function pingVisit(){
+ if(sessionStorage.getItem('fm-visited'))return;
+ try{await post('/api/visit',{visitor_id:visitorId()});sessionStorage.setItem('fm-visited','1');}catch(e){}
+}
 async function load(){
  const s=await api('/api/stats');
+ $('st-users').textContent=Number(s.users)||0;
  $('st-total').textContent=Number(s.total)||0;
  $('st-transit').textContent=Number(s.transit)||0;
  $('st-delivered').textContent=Number(s.delivered)||0;
@@ -30,5 +45,5 @@ document.addEventListener('click',async e=>{
  }catch(err){alert(err.message)}
 });
 if(localStorage.getItem('fm-code'))$('code').value=localStorage.getItem('fm-code');
-load().catch(()=>{});
+pingVisit().then(()=>load().catch(()=>{}));
 setInterval(()=>load().catch(()=>{}),30000);
