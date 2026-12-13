@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رسالة من المستقبل</title><meta name="description" content="اكتب رسالة تسافر عبر الزمن، ويضيف الغرباء سطراً في الطريق">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#0b0e1a;color:#eef0ff;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:24px 16px 60px}h1{font-size:2.4rem;text-align:center;margin:28px 0 6px}
+.sub{text-align:center;color:#aab;opacity:.9}.card{background:#151a30;border:1px solid #262e52;border-radius:18px;padding:18px;margin:16px 0}
+textarea,input,select{width:100%;background:#0e1226;color:#fff;border:1px solid #2c3560;border-radius:12px;padding:12px;font:inherit;margin:6px 0}
+button{background:#7c5cff;color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;cursor:pointer}button.ghost{background:#232a4a}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.stats{display:flex;gap:10px;text-align:center}.stats div{flex:1;background:#151a30;border-radius:14px;padding:12px}.stats b{font-size:1.5rem;display:block}
+.msg{border-top:1px solid #262e52;padding:12px 0}.meta{color:#99a;font-size:.85rem}.code{font-size:1.6rem;letter-spacing:2px;text-align:center;background:#0e1226;padding:14px;border-radius:12px}
+small{color:#99a}
+</style></head><body><div class="wrap">
+<h1>✉️ رسالة من المستقبل</h1><p class="sub">اكتب رسالة لنفسك أو لغريب… تسافر عبر الزمن، وفي الطريق يضيف الغرباء سطراً واحداً. ممكن ما توصل أبداً، وذا سرّها.</p>
+<div class="stats" id="stats"></div>
+<div class="card"><h2>اكتب رسالتك</h2>
+<textarea id="body" rows="4" maxlength="1000" placeholder="عزيزي أنا بعد سنة…"></textarea>
+<div class="row"><select id="days"><option value="1">يوم</option><option value="7">أسبوع</option><option value="30" selected>شهر</option><option value="90">3 شهور</option><option value="365">سنة (الحد الأقصى)</option></select>
+<select id="mode"><option value="open">رحلة عبر الغرباء</option><option value="sealed">مختومة تماماً</option></select></div>
+<button onclick="send()">أرسلها للمستقبل</button><div id="sent"></div></div>
+<div class="card"><h2>افتح رسالتك برمزها</h2><div class="row"><input id="code" placeholder="الرمز السري"><button onclick="open_()">افتح</button></div><div id="opened"></div></div>
+<div class="card"><h2>🚀 في الطريق</h2><div id="transit"></div></div>
+<div class="card"><h2>📬 وصلت</h2><div id="delivered"></div></div>
+<p class="sub"><small>بدون حسابات. احفظ رمزك، بدونه ما تنفتح رسالتك. الإبلاغ المتكرر يخفي المسيء.</small></p>
+</div><script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.error||'خطأ');return d}
+async function load(){
+ const s=await api('/api/stats');$('stats').innerHTML=[['رسالة',s.total],['في الطريق',s.transit],['وصلت',s.delivered],['سطر غريب',s.lines]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('');
+ const d=await api('/api/messages');
+ $('transit').innerHTML=d.transit.length?d.transit.map(m=>`<div class="msg"><div>${m.preview?esc(m.preview):'🔒 رسالة مختومة'}</div><div class="meta">تصل ${new Date(m.deliver_at).toLocaleDateString('ar')} · ${m.lines_count} سطر</div>${m.mode==='open'?`<div class="row"><input id="l-${m.id}" maxlength="200" placeholder="أضف سطرك كغريب…"><button class="ghost" onclick="line('${m.id}')">أضف</button></div>`:''}<button class="ghost" onclick="report('message','${m.id}')">إبلاغ</button></div>`).join(''):'لا رسائل في الطريق بعد، كن أول من يرسل.';
+ $('delivered').innerHTML=d.delivered.length?d.delivered.map(m=>`<div class="msg">${esc(m.body)}<div class="meta">${m.lines_count} سطر من الغرباء</div></div>`).join(''):'لا شيء وصل بعد.';
+}
+async function send(){try{const r=await api('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body:$('body').value,days:+$('days').value,mode:$('mode').value})});
+ localStorage.setItem('fm-code',r.code);$('sent').innerHTML=`<p>انطلقت! تصل ${new Date(r.deliver_at).toLocaleDateString('ar')}. رمزك السري:</p><div class="code">${r.code}</div>`;$('body').value='';load();}catch(e){alert(e.message)}}
+async function line(id){try{await api('/api/lines',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message_id:id,body:$('l-'+id).value})});load();}catch(e){alert(e.message)}}
+async function open_(){try{const r=await api('/api/retrieve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('code').value})});
+ $('opened').innerHTML=r.arrived?`<div class="msg">${esc(r.body)}${r.lines.map(l=>`<div class="meta">✍️ ${esc(l.body)}</div>`).join('')}</div>`:`<p>لسا في الطريق… تصل ${new Date(r.deliver_at).toLocaleDateString('ar')}، وجمعت ${r.lines_count} سطر حتى الآن.</p>`;}catch(e){alert(e.message)}}
+async function report(kind,id){await api('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,id})});load();}
+if(localStorage.getItem('fm-code'))$('code').value=localStorage.getItem('fm-code');
+load();
+</script></body></html>
