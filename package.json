@@ -1,1 +1,18 @@
-{"dependencies":{"pg":"^8.13.0"},"description":"رسالة من المستقبل — رسائل مجهولة تسافر عبر الزمن والغرباء","engines":{"node":">=18"},"name":"future-message","private":true,"scripts":{"check":"node --check server.js && node --check lib/db.js && node --check api/messages.js","dev":"node server.js","start":"node server.js"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "description": "رسالة من المستقبل — رسائل مجهولة تسافر عبر الزمن والغرباء",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "future-message",
+  "private": true,
+  "scripts": {
+    "check": "for f in server.js lib/*.js api/*.js public/app.js; do node --check $f || exit 1; done",
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "version": "1.1.0",
+  "license": "MIT"
+}
