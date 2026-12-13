@@ -2,9 +2,15 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رسالة من المستقبل</title><meta name="description" content="اكتب رسالة تسافر عبر الزمن، ويضيف الغرباء سطراً في الطريق">
 <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
-</head><body><div class="wrap">
+</head><body>
+<header class="topbar"><div class="stats" id="stats" aria-label="عدادات الموقع الحقيقية">
+<div><b id="st-total">—</b><span>رسالة</span></div>
+<div><b id="st-transit">—</b><span>في الطريق</span></div>
+<div><b id="st-delivered">—</b><span>وصلت</span></div>
+<div><b id="st-lines">—</b><span>سطر غريب</span></div>
+</div><p class="live">● أرقام حقيقية مباشرة من الموقع</p></header>
+<div class="wrap">
 <h1>✉️ رسالة من المستقبل</h1><p class="sub">اكتب رسالة لنفسك أو لغريب… تسافر عبر الزمن، وفي الطريق يضيف الغرباء سطراً واحداً. ممكن ما توصل أبداً، وذا سرّها.</p>
-<div class="stats" id="stats"></div>
 <div class="card"><h2>اكتب رسالتك</h2>
 <textarea id="body" rows="4" maxlength="1000" placeholder="عزيزي أنا بعد سنة…"></textarea>
 <div class="row"><select id="days"><option value="1">يوم</option><option value="7">أسبوع</option><option value="30" selected>شهر</option><option value="90">3 شهور</option><option value="365">سنة (الحد الأقصى)</option></select>

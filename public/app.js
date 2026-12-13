@@ -5,8 +5,10 @@ async function api(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok
 const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function load(){
  const s=await api('/api/stats');
- $('stats').innerHTML=[['رسالة',s.total],['في الطريق',s.transit],['وصلت',s.delivered],['سطر غريب',s.lines]]
-   .map(x=>`<div><b>${Number(x[1])||0}</b>${x[0]}</div>`).join('');
+ $('st-total').textContent=Number(s.total)||0;
+ $('st-transit').textContent=Number(s.transit)||0;
+ $('st-delivered').textContent=Number(s.delivered)||0;
+ $('st-lines').textContent=Number(s.lines)||0;
  const d=await api('/api/messages');
  $('transit').innerHTML=d.transit.length?d.transit.map(m=>`<div class="msg"><div>${m.preview?esc(m.preview):'🔒 رسالة مختومة'}</div><div class="meta">تصل ${new Date(m.deliver_at).toLocaleDateString('ar')} · ${Number(m.lines_count)||0} سطر</div>${m.mode==='open'?`<div class="row"><input id="l-${esc(m.id)}" maxlength="200" placeholder="أضف سطرك كغريب…"><button class="ghost" data-act="line" data-id="${esc(m.id)}">أضف</button></div>`:''}<button class="ghost" data-act="report" data-id="${esc(m.id)}">إبلاغ</button></div>`).join(''):'لا رسائل في الطريق بعد، كن أول من يرسل.';
  $('delivered').innerHTML=d.delivered.length?d.delivered.map(m=>`<div class="msg">${m.body?esc(m.body):'🔒 رسالة مختومة وصلت، تنفتح برمزها فقط'}<div class="meta">${Number(m.lines_count)||0} سطر من الغرباء</div></div>`).join(''):'لا شيء وصل بعد.';
@@ -29,3 +31,4 @@ document.addEventListener('click',async e=>{
 });
 if(localStorage.getItem('fm-code'))$('code').value=localStorage.getItem('fm-code');
 load().catch(()=>{});
+setInterval(()=>load().catch(()=>{}),30000);
